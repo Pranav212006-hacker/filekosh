@@ -16,7 +16,7 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
     dirnames[:] = sorted(d for d in dirnames if (d if rel_dir == '.' else f'{rel_dir}/{d}') not in SKIP_DIRS)
     for name in sorted(filenames):
         rel = name if rel_dir == '.' else f'{rel_dir}/{name}'
-        if rel in SKIP_FILES or name.endswith('.map'):
+        if rel in SKIP_FILES or name.endswith('.map') or re.match(r'google[0-9a-f]+\.html$', name):
             continue
         files.append(rel)
         with open(os.path.join(dirpath, name), 'rb') as fh:

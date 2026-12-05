@@ -29,7 +29,7 @@ jobs:
           W=android/app/src/main/assets/www
           rm -rf "$W" && mkdir -p "$W"
           rsync -a --exclude .git --exclude .github --exclude android --exclude scripts \
-            --exclude vendor/licenses --exclude README.md --exclude LICENSE --exclude sitemap.xml ./ "$W"/
+            --exclude vendor/licenses --exclude README.md --exclude LICENSE --exclude sitemap.xml --exclude "google*.html" ./ "$W"/
           du -sh "$W"
 
       - name: Use your signing key (if the SIGNING_KEY secret is set)
