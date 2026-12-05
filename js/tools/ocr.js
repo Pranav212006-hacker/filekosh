@@ -43,7 +43,7 @@ export async function render(root) {
       } else pages.push({ label: f.name, get: async () => { let c = imageToCanvas(await loadImage(f), '#fff'); const m = Math.max(c.width, c.height); if (m > 3500) c = scaleCanvas(c, c.width * 3500 / m, c.height * 3500 / m, '#fff'); return c; } });
     }
     const T = await libs.tesseract();
-    const abs = s => new URL(s, location.href).href;
+    const abs = s => new URL(s, document.baseURI).href;
     let stage = 'Starting…', pageNo = 0;
     p.set(0.02, 'Loading text recognition…');
     let failLoad;

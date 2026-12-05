@@ -67,8 +67,10 @@ scripts/update-sw.py  Regenerates the offline file list; run after changing file
 ### Adding a tool
 
 1. Create `js/tools/my-tool.js` exporting `async function render(root, opts)`.
-2. Add an entry to `TOOLS` in `js/tools/registry.js`.
-3. Run `python3 scripts/update-sw.py` so the new file is available offline.
+2. Add an entry to `TOOLS` in `js/tools/registry.js`, and its search text to `SEO` in `scripts/build-pages.py`.
+3. Run `python3 scripts/build-pages.py` (makes the tool's own page, e.g. `my-tool/index.html`, and `sitemap.xml`), then `python3 scripts/update-sw.py`.
+
+Edit `scripts/page-template.html`, not the generated `index.html`.
 
 ## Built with
 

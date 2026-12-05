@@ -316,3 +316,20 @@ dialog::backdrop { background: rgba(10, 12, 20, .55); }
   .ed-prow .lbl { display: none; }
   .ed-prow .btn.small { padding: 0 11px; }
 }
+
+/* Help text and tool links under each page (also read by search engines) */
+.seo { padding: 10px 20px 40px; max-width: 900px; color: var(--text); }
+.seo h2 { font-size: 22px; letter-spacing: -.02em; margin: 26px 0 8px; }
+.seo h3 { font-size: 17px; margin: 22px 0 8px; }
+.seo p, .seo li { color: var(--muted); font-size: 15px; }
+.seo ol { padding-left: 22px; }
+.seo details { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 14px; margin-bottom: 8px; }
+.seo summary { cursor: pointer; font-weight: 600; }
+.seo details p { margin: 8px 0 0; }
+.all-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 6px 20px; }
+.all-tools h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; }
+.all-tools ul { list-style: none; margin: 0; padding: 0; }
+.all-tools li { margin: 0; }
+.all-tools a { display: inline-block; padding: 5px 0; font-size: 14.5px; color: var(--text); text-decoration: none; }
+.all-tools a:hover, .all-tools a[aria-current] { color: var(--brand); text-decoration: underline; }
+.in-app .seo { display: none; }

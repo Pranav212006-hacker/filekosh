@@ -31,7 +31,7 @@ paintThemeBtnAndBars();
 let activeCat = 'all';
 
 function card(t) {
-  return `<a class="card" href="#/${t.id}" style="--cc:${catColor(t.cat)}">
+  return `<a class="card" href="${t.id}/" style="--cc:${catColor(t.cat)}">
     ${t.badge ? `<span class="new">${esc(t.badge)}</span>` : ''}
     <span class="tile">${icon(t.icon, 24)}</span>
     <span class="txt"><h3>${esc(t.name)}</h3>
@@ -62,7 +62,7 @@ function renderGrid() {
 }
 
 function renderHome() {
-  document.title = 'FileKosh — Private file tools that never upload your files';
+  document.title = 'FileKosh – Free PDF & Image Tools That Never Upload Your Files';
   view.innerHTML = `
     <section class="hero">
       <h1>Every file tool you need, <span class="grad">without uploading a thing.</span></h1>
@@ -95,7 +95,7 @@ function renderHome() {
 function renderAbout() {
   document.title = 'How FileKosh works';
   view.innerHTML = `<div class="tool prose">
-    <a class="back" href="#/">${icon('arrow-left', 18)} All tools</a>
+    <a class="back" href="./">${icon('arrow-left', 18)} All tools</a>
     <h1>How FileKosh keeps your files private</h1>
     <p>FileKosh is a static website: plain HTML, CSS and JavaScript. When you open a tool, your browser downloads the tool's code once. After that, every file you choose is read and processed by that code <b>on your own device</b>.</p>
     <h2>What never happens</h2>
@@ -117,9 +117,9 @@ function renderAbout() {
 let navToken = 0;
 async function renderTool(t) {
   const token = ++navToken;
-  document.title = `${t.name} — FileKosh`;
+  if (window.FK_TOOL !== t.id) document.title = `${t.name} — FileKosh`;
   view.innerHTML = `<div class="tool" style="--cc:${catColor(t.cat)}">
-    <a class="back" href="#/">${icon('arrow-left', 18)} All tools</a>
+    <a class="back" href="./">${icon('arrow-left', 18)} All tools</a>
     <div class="tool-h"><span class="tile">${icon(t.icon, 28)}</span><h1>${esc(t.name)}</h1></div>
     <p class="tool-desc">${esc(t.desc)}</p>
     <div class="private">${icon('lock', 14)} Runs on your device. Files are not uploaded.</div>
@@ -138,20 +138,24 @@ async function renderTool(t) {
   }
 }
 
+// Each tool has its own page (e.g. merge-pdf/) that sets window.FK_TOOL, so Google can
+// index every tool. Old #/tool links still work.
+const pageTool = window.FK_TOOL || '';
+function currentId() { return location.hash.replace(/^#\/?/, '').split('?')[0] || pageTool; }
+
 function route() {
-  const id = location.hash.replace(/^#\/?/, '').split('?')[0];
-  if (id && id !== 'about') search.value = '';
+  const id = currentId();
   if (!id) renderHome();
   else if (id === 'about') renderAbout();
   else {
     const t = findTool(id);
-    if (t) renderTool(t); else { location.hash = '#/'; return; }
+    if (t) renderTool(t); else { location.href = './'; return; }
   }
   window.scrollTo(0, 0);
 }
 
 search.addEventListener('input', () => {
-  if (location.hash.replace(/^#\/?/, '')) { location.hash = '#/'; return; }
+  if (currentId()) { location.href = './?q=' + encodeURIComponent(search.value); return; }
   renderGrid();
 });
 search.addEventListener('keydown', e => {
@@ -160,9 +164,10 @@ search.addEventListener('keydown', e => {
     if (first) first.click();
   }
 });
-// After leaving a tool via the search box, keep what was typed.
-window.addEventListener('hashchange', () => { const q = search.value; route(); if (q && !location.hash.replace(/^#\/?/, '')) { search.value = q; renderGrid(); search.focus(); } });
+window.addEventListener('hashchange', route);
+const q0 = new URLSearchParams(location.search).get('q');
 route();
+if (q0 && !currentId()) { search.value = q0; renderGrid(); search.focus(); }
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !inApp) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

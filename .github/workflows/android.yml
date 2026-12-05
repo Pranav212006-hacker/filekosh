@@ -28,8 +28,8 @@ jobs:
         run: |
           W=android/app/src/main/assets/www
           rm -rf "$W" && mkdir -p "$W"
-          cp -r index.html manifest.webmanifest css js fonts icons vendor "$W"/
-          rm -rf "$W/vendor/licenses"
+          rsync -a --exclude .git --exclude .github --exclude android --exclude scripts \
+            --exclude vendor/licenses --exclude README.md --exclude LICENSE --exclude sitemap.xml ./ "$W"/
           du -sh "$W"
 
       - name: Use your signing key (if the SIGNING_KEY secret is set)

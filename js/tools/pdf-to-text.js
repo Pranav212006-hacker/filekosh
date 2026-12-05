@@ -44,7 +44,7 @@ export async function render(root) {
     out.innerHTML = '';
     const pnl = el(`<div class="panel"><h2>Text</h2><label class="field"><span class="sr">Extracted text</span><textarea style="min-height:300px"></textarea></label>
       <div class="actions"><button class="btn primary" type="button" data-a="copy">${icon('copy', 20)} Copy text</button><button class="btn" type="button" data-a="dl">${icon('download', 20)} Save as .txt</button>
-      ${chars < 20 ? `<a class="btn" href="#/ocr">${icon('scan-text', 20)} Open OCR tool</a>` : ''}</div></div>`);
+      ${chars < 20 ? `<a class="btn" href="ocr/">${icon('scan-text', 20)} Open OCR tool</a>` : ''}</div></div>`);
     const ta = pnl.querySelector('textarea'); ta.value = text;
     pnl.querySelector('[data-a="copy"]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); } toast('Copied.'); });
     const fileItem = { name: `${baseName(file.name)}.txt` };
