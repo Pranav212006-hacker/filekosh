@@ -1,0 +1,163 @@
+import { TOOLS, CATEGORIES, findTool, catColor } from './tools/registry.js';
+import { icon } from './lib/icons.js';
+import { esc } from './lib/ui.js';
+
+const view = document.getElementById('view');
+const search = document.getElementById('search');
+const themeBtn = document.getElementById('themeBtn');
+document.getElementById('searchIc').innerHTML = icon('search', 18);
+
+// ---------- theme ----------
+function currentTheme() {
+  const t = document.documentElement.dataset.theme;
+  if (t) return t;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function paintThemeBtn() { themeBtn.innerHTML = icon(currentTheme() === 'dark' ? 'sun' : 'moon', 20); }
+themeBtn.addEventListener('click', () => {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('fk-theme', next); } catch (e) {}
+  paintThemeBtn();
+});
+paintThemeBtn();
+
+// ---------- home ----------
+let activeCat = 'all';
+
+function card(t) {
+  return `<a class="card" href="#/${t.id}" style="--cc:${catColor(t.cat)}">
+    ${t.badge ? `<span class="new">${esc(t.badge)}</span>` : ''}
+    <span class="tile">${icon(t.icon, 24)}</span>
+    <span class="txt"><h3>${esc(t.name)}</h3>
+    <p>${esc(t.desc)}</p></span>
+  </a>`;
+}
+
+function matches(t, q) {
+  if (!q) return true;
+  const hay = `${t.name} ${t.desc} ${t.keys || ''} ${t.cat}`.toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+}
+
+function renderGrid() {
+  const q = search.value.trim();
+  const box = document.getElementById('toolGrid');
+  if (!box) return;
+  const list = TOOLS.filter(t => (activeCat === 'all' || t.cat === activeCat) && matches(t, q));
+  if (!list.length) { box.innerHTML = `<p class="empty">No tool matches “${esc(q)}”. Try “pdf”, “jpg” or “compress”.</p>`; return; }
+  if (activeCat === 'all' && !q) {
+    box.innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(c => {
+      const ts = list.filter(t => t.cat === c.id);
+      return `<div class="section-h"><h2>${c.name} tools</h2><span>${ts.length}</span></div><div class="grid">${ts.map(card).join('')}</div>`;
+    }).join('');
+  } else {
+    box.innerHTML = `<div class="section-h"><h2>${q ? 'Results' : CATEGORIES.find(c => c.id === activeCat).name + ' tools'}</h2><span>${list.length}</span></div><div class="grid">${list.map(card).join('')}</div>`;
+  }
+}
+
+function renderHome() {
+  document.title = 'FileKosh — Private file tools that never upload your files';
+  view.innerHTML = `
+    <section class="hero">
+      <h1>Every file tool you need, <span class="grad">without uploading a thing.</span></h1>
+      <p>Convert, compress, edit and sign PDFs and images right on your phone or computer. Your files never leave your device.</p>
+      <div class="badges">
+        <span class="badge">${icon('lock', 16)} No uploads</span>
+        <span class="badge">${icon('wifi-off', 16)} Works offline</span>
+        <span class="badge">${icon('zap', 16)} Free, no sign-up</span>
+        <span class="badge">${icon('shield-check', 16)} No watermarks</span>
+      </div>
+    </section>
+    <nav class="cats" aria-label="Tool categories">
+      ${CATEGORIES.map(c => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${c.id === activeCat}">${c.name}</button>`).join('')}
+    </nav>
+    <div id="toolGrid"></div>
+    <section class="how" aria-label="Why FileKosh">
+      <div>${icon('lock', 26)}<h3>Private by design</h3><p>Most online converters upload your files to their servers. FileKosh does all the work inside your browser, so nothing is sent anywhere.</p></div>
+      <div>${icon('smartphone', 26)}<h3>Install it like an app</h3><p>Use your browser's “Install app” or “Add to Home screen” option. After the first visit it works even without internet.</p></div>
+      <div>${icon('sparkles', 26)}<h3>Made for real tasks</h3><p>Exam-form photos to exact KB, Aadhaar and mark-sheet scans to PDF, signing documents, iPhone HEIC photos and more.</p></div>
+    </section>`;
+  view.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+    activeCat = b.dataset.cat;
+    view.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderGrid();
+  }));
+  renderGrid();
+}
+
+function renderAbout() {
+  document.title = 'How FileKosh works';
+  view.innerHTML = `<div class="tool prose">
+    <a class="back" href="#/">${icon('arrow-left', 18)} All tools</a>
+    <h1>How FileKosh keeps your files private</h1>
+    <p>FileKosh is a static website: plain HTML, CSS and JavaScript. When you open a tool, your browser downloads the tool's code once. After that, every file you choose is read and processed by that code <b>on your own device</b>.</p>
+    <h2>What never happens</h2>
+    <ul>
+      <li>Your files are never uploaded to any server. There is no server to upload to.</li>
+      <li>No account, no cookies for tracking, no analytics.</li>
+      <li>No watermarks and no daily limits.</li>
+    </ul>
+    <h2>No outside servers at all</h2>
+    <p>Every library, font and even the OCR language models (English, Hindi, Marathi) are part of FileKosh itself. The site never contacts any other server.</p>
+    <h2>Check it yourself</h2>
+    <p>Open FileKosh once, turn on airplane mode, and use any tool. It keeps working. (Text recognition needs one online use first, so its larger files can be saved.)</p>
+    <h2>Built with open-source libraries</h2>
+    <p>pdf-lib, PDF.js (Mozilla), docx, mammoth, heic2any, JSZip, html2canvas, Tesseract.js with tessdata models, Lucide icons and the Inter font. Their licenses are in the <code>vendor/licenses</code> folder.</p>
+  </div>`;
+}
+
+// ---------- tool pages ----------
+let navToken = 0;
+async function renderTool(t) {
+  const token = ++navToken;
+  document.title = `${t.name} — FileKosh`;
+  view.innerHTML = `<div class="tool" style="--cc:${catColor(t.cat)}">
+    <a class="back" href="#/">${icon('arrow-left', 18)} All tools</a>
+    <div class="tool-h"><span class="tile">${icon(t.icon, 28)}</span><h1>${esc(t.name)}</h1></div>
+    <p class="tool-desc">${esc(t.desc)}</p>
+    <div class="private">${icon('lock', 14)} Runs on your device. Files are not uploaded.</div>
+    <div id="toolBody"><div class="panel"><p class="hint">Loading tool…</p></div></div>
+  </div>`;
+  try {
+    const mod = await import(`./tools/${t.module}.js`);
+    if (token !== navToken) return;
+    const body = document.getElementById('toolBody');
+    body.innerHTML = '';
+    await mod.render(body, t.opts || {}, t);
+  } catch (err) {
+    console.error(err);
+    if (token !== navToken) return;
+    document.getElementById('toolBody').innerHTML = `<div class="panel"><p>This tool couldn't load. Check your connection and refresh the page.</p><p class="hint">${esc(err.message || String(err))}</p></div>`;
+  }
+}
+
+function route() {
+  const id = location.hash.replace(/^#\/?/, '').split('?')[0];
+  if (id && id !== 'about') search.value = '';
+  if (!id) renderHome();
+  else if (id === 'about') renderAbout();
+  else {
+    const t = findTool(id);
+    if (t) renderTool(t); else { location.hash = '#/'; return; }
+  }
+  window.scrollTo(0, 0);
+}
+
+search.addEventListener('input', () => {
+  if (location.hash.replace(/^#\/?/, '')) { location.hash = '#/'; return; }
+  renderGrid();
+});
+search.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const first = document.querySelector('#toolGrid .card');
+    if (first) first.click();
+  }
+});
+// After leaving a tool via the search box, keep what was typed.
+window.addEventListener('hashchange', () => { const q = search.value; route(); if (q && !location.hash.replace(/^#\/?/, '')) { search.value = q; renderGrid(); search.focus(); } });
+route();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
