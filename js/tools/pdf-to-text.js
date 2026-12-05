@@ -1,4 +1,4 @@
-import { panel, progress, runJob, el, download, toast, baseName, tick } from '../lib/ui.js';
+import { renameField, panel, progress, runJob, el, download, toast, baseName, tick } from '../lib/ui.js';
 import { icon } from '../lib/icons.js';
 import { openPdf, isPdf } from '../lib/pdf.js';
 import { singlePicker, PDF_ACCEPT } from '../lib/pick.js';
@@ -47,7 +47,10 @@ export async function render(root) {
       ${chars < 20 ? `<a class="btn" href="#/ocr">${icon('scan-text', 20)} Open OCR tool</a>` : ''}</div></div>`);
     const ta = pnl.querySelector('textarea'); ta.value = text;
     pnl.querySelector('[data-a="copy"]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); } toast('Copied.'); });
-    pnl.querySelector('[data-a="dl"]').addEventListener('click', () => download(new Blob([ta.value], { type: 'text/plain;charset=utf-8' }), `${baseName(file.name)}.txt`));
+    const fileItem = { name: `${baseName(file.name)}.txt` };
+    const nameRow = el('<div class="field" style="margin-top:12px"><span>File name</span></div>'); nameRow.appendChild(renameField(fileItem));
+    pnl.querySelector('.actions').before(nameRow);
+    pnl.querySelector('[data-a="dl"]').addEventListener('click', () => download(new Blob([ta.value], { type: 'text/plain;charset=utf-8' }), fileItem.name));
     out.appendChild(pnl);
   }));
 

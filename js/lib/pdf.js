@@ -23,7 +23,7 @@ export async function openPdf(src, password) {
     cMapUrl: base + 'cmaps/', cMapPacked: true,
     standardFontDataUrl: base + 'standard_fonts/',
     wasmUrl: base + 'wasm/', iccUrl: base + 'iccs/',
-    isEvalSupported: false, enableXfa: false,
+    isEvalSupported: false, enableXfa: false, fontExtraProperties: true,
   });
   const doc = await task.promise;
   // PDF.js 6 closes documents through the loading task.

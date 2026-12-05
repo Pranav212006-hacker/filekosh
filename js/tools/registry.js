@@ -21,7 +21,7 @@ export const TOOLS = [
   { id: 'compress-pdf', cat: 'pdf', icon: 'minimize-2', module: 'compress-pdf', name: 'Compress PDF',
     desc: 'Shrink a PDF to email or upload it. Choose how small you need it.', keys: 'reduce size smaller shrink kb mb optimize' },
   { id: 'edit-pdf', cat: 'pdf', icon: 'pen-line', module: 'edit-pdf', name: 'Edit PDF',
-    desc: 'Add text, images, white-out, highlights and shapes on any page.', keys: 'annotate write add text fill form whiteout', badge: 'Popular' },
+    desc: 'Change the existing text like in Word, or add text, images, highlights and shapes.', keys: 'annotate write add text fill form whiteout change replace modify sejda', badge: 'Popular' },
   { id: 'sign-pdf', cat: 'pdf', icon: 'signature', module: 'edit-pdf', opts: { mode: 'sign' }, name: 'Sign PDF',
     desc: 'Draw, type or upload your signature and place it on the document.', keys: 'signature esign autograph' },
   { id: 'page-numbers', cat: 'pdf', icon: 'hash', module: 'page-numbers', name: 'Add page numbers',

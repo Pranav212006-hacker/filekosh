@@ -1,4 +1,4 @@
-import { dropzone, fileList, panel, progress, runJob, el, download, toast, libs, imageThumb, onPaste, baseName } from '../lib/ui.js';
+import { renameField, dropzone, fileList, panel, progress, runJob, el, download, toast, libs, imageThumb, onPaste, baseName } from '../lib/ui.js';
 import { icon } from '../lib/icons.js';
 import { isImage, isHeic, loadImage, imageToCanvas, scaleCanvas } from '../lib/image.js';
 import { isPdf, openPdf, renderPage } from '../lib/pdf.js';
@@ -80,7 +80,10 @@ export async function render(root) {
       <div class="actions"><button class="btn primary" type="button" data-a="copy">${icon('copy', 20)} Copy text</button><button class="btn" type="button" data-a="dl">${icon('download', 20)} Save as .txt</button></div></div>`);
     const ta = pnl.querySelector('textarea'); ta.value = text || '(No text found)';
     pnl.querySelector('[data-a="copy"]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(ta.value); toast('Copied.'); } catch (e) { ta.select(); document.execCommand('copy'); toast('Copied.'); } });
-    pnl.querySelector('[data-a="dl"]').addEventListener('click', () => download(new Blob([ta.value], { type: 'text/plain;charset=utf-8' }), `${name}-text.txt`));
+    const fileItem = { name: `${name}-text.txt` };
+    const nameRow = el('<div class="field" style="margin-top:12px"><span>File name</span></div>'); nameRow.appendChild(renameField(fileItem));
+    pnl.querySelector('.actions').before(nameRow);
+    pnl.querySelector('[data-a="dl"]').addEventListener('click', () => download(new Blob([ta.value], { type: 'text/plain;charset=utf-8' }), fileItem.name));
     out.appendChild(pnl);
     pnl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }

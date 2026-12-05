@@ -194,9 +194,11 @@ export function showResults(container, items, opts = {}) {
     } else delta = fmtBytes(it.blob.size);
     const r = el(`<div class="result">
       <span class="thumb" style="width:42px;height:42px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:var(--surface);flex:none;color:var(--ok)">${icon('check', 20)}</span>
-      <span class="meta"><div class="name">${esc(it.name)}</div><div class="size">${delta}${it.note ? ` · ${esc(it.note)}` : ''}</div></span>
+      <span class="meta"></span>
       <button class="btn small" type="button">${icon('download', 18)} Save</button>
     </div>`);
+    const meta = r.querySelector('.meta');
+    meta.append(renameField(it), el(`<div class="size">${delta}${it.note ? ` · ${esc(it.note)}` : ''}</div>`));
     if (it.blob.type.startsWith('image/') && !it.blob.type.includes('heic')) {
       const u = URL.createObjectURL(it.blob);
       r.querySelector('.thumb').innerHTML = `<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`;
@@ -206,6 +208,10 @@ export function showResults(container, items, opts = {}) {
   });
   const actions = panel.querySelector('.actions');
   if (items.length > 1) {
+    const zipItem = { name: opts.zipName || 'filekosh.zip' };
+    const zipRow = el('<div class="field" style="flex:1 1 100%"><span>ZIP file name</span></div>');
+    zipRow.appendChild(renameField(zipItem));
+    actions.appendChild(zipRow);
     const zipBtn = el(`<button class="btn primary" type="button">${icon('file-archive', 20)} Save all as ZIP</button>`);
     zipBtn.addEventListener('click', async () => {
       zipBtn.disabled = true;
@@ -218,19 +224,32 @@ export function showResults(container, items, opts = {}) {
           while (used.has(n)) n = safeName(it.name).replace(/(\.[^.]+)?$/, ` (${++k})$1`);
           used.add(n); zip.file(n, it.blob);
         }
-        download(await zip.generateAsync({ type: 'blob' }), opts.zipName || 'filekosh.zip');
+        download(await zip.generateAsync({ type: 'blob' }), zipItem.name);
       } finally { zipBtn.disabled = false; }
     });
     actions.appendChild(zipBtn);
   } else {
-    const b = el(`<button class="btn primary" type="button">${icon('download', 20)} Download ${esc(items[0].name)}</button>`);
+    const b = el(`<button class="btn primary" type="button">${icon('download', 20)} Download</button>`);
     b.addEventListener('click', () => download(items[0].blob, items[0].name));
     actions.appendChild(b);
   }
+  list.insertAdjacentHTML('afterend', `<p class="hint" style="margin:8px 0 0">${icon('pen-line', 14)} Tap a file name to rename it before saving.</p>`);
   if (opts.extra) opts.extra(panel);
   container.appendChild(panel);
   if (opts.autoDownload !== false && items.length === 1 && opts.autoDownload) download(items[0].blob, items[0].name);
   panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Editable file name; keeps the extension fixed so the file still opens.
+export function renameField(it) {
+  const m = it.name.match(/^(.*?)(\.[^.]+)?$/);
+  const ext = m[2] || '';
+  const f = el(`<label class="rename"><input type="text" value="${esc(m[1])}" aria-label="File name" spellcheck="false" autocomplete="off"><span>${esc(ext)}</span></label>`);
+  const inp = f.querySelector('input');
+  inp.addEventListener('input', () => { it.name = (inp.value.trim() || m[1]) + ext; });
+  inp.addEventListener('focus', () => inp.select());
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  return f;
 }
 
 // ---------- small form helpers ----------
