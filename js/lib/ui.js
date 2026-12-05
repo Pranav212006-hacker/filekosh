@@ -273,7 +273,12 @@ export async function runJob(btn, prog, job) {
   const label = btn.innerHTML;
   btn.innerHTML = `${icon('zap', 20)} Working…`;
   try {
-    return await job(prog);
+    const result = await job(prog);
+    try {
+      const id = (location.hash.replace(/^#\/?/, '') || window.FK_TOOL || '').split('?')[0];
+      if (id && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'used-' + id, title: 'Used: ' + id, event: true });
+    } catch (e) {}
+    return result;
   } catch (err) {
     console.error(err);
     const msg = /password|encrypt/i.test(err.message || '') ? 'This PDF is password-protected. Remove the password first, then try again.' : (err.userMessage || err.message || 'Something went wrong.');

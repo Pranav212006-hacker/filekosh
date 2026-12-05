@@ -24,6 +24,13 @@
   // Apply saved theme before paint to avoid a flash.
   try { const t = localStorage.getItem('fk-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
+<script>
+  // Anonymous visit counter (GoatCounter): no cookies, no personal data. Not loaded in the Android app.
+  if (!window.FileKoshAndroid && !/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) {
+    var gc = document.createElement('script'); gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
+    gc.dataset.goatcounter = 'https://filekosh.goatcounter.com/count'; document.head.appendChild(gc);
+  }
+</script>
 </head>
 <body>
 <a class="skip" href="#view" onclick="document.getElementById('view').focus();return false">Skip to content</a>
@@ -56,7 +63,7 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <div>
-      <b>FileKosh</b> · Private file tools. Everything runs on your device: no uploads, no accounts, no tracking.
+      <b>FileKosh</b> · Private file tools. Everything runs on your device: no uploads, no accounts, no cookies.
     </div>
     <div class="foot-links">
       <a href="#/about">How it works</a>

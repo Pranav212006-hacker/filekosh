@@ -100,14 +100,16 @@ function renderAbout() {
     <p>FileKosh is a static website: plain HTML, CSS and JavaScript. When you open a tool, your browser downloads the tool's code once. After that, every file you choose is read and processed by that code <b>on your own device</b>.</p>
     <h2>What never happens</h2>
     <ul>
-      <li>Your files are never uploaded to any server. There is no server to upload to.</li>
-      <li>No account, no cookies for tracking, no analytics.</li>
+      <li>Your files are never uploaded to any server. There is no server to upload them to.</li>
+      <li>No account, no cookies, no ads.</li>
       <li>No watermarks and no daily limits.</li>
     </ul>
-    <h2>No outside servers at all</h2>
-    <p>Every library, font and even the OCR language models (English, Hindi, Marathi) are part of FileKosh itself. The site never contacts any other server.</p>
+    <h2>Visit counting</h2>
+    <p>FileKosh counts page visits anonymously with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, so I know how many people use it and which tools help most. It uses no cookies and collects no personal data, and it never sees your files or anything about them. The Android app doesn't count anything at all.</p>
+    <h2>Everything else is built in</h2>
+    <p>Every library, font and even the OCR language models (English, Hindi, Marathi) are part of FileKosh itself, so the tools work without contacting other servers.</p>
     <h2>Check it yourself</h2>
-    <p>Open FileKosh once, turn on airplane mode, and use any tool. It keeps working. (Text recognition needs one online use first, so its larger files can be saved.)</p>
+    <p>Open FileKosh once, turn on airplane mode, and use any tool. It keeps working.</p>
     <h2>Built with open-source libraries</h2>
     <p>pdf-lib, PDF.js (Mozilla), docx, mammoth, heic2any, JSZip, html2canvas, Tesseract.js with tessdata models, Lucide icons and the Inter font. Their licenses are in the <code>vendor/licenses</code> folder.</p>
   </div>`;

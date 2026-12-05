@@ -23,7 +23,8 @@ Most online converters upload your documents to their servers. FileKosh does eve
 ## Privacy
 
 - Every file is processed in the browser tab. Nothing is sent to any server.
-- All libraries, fonts and the OCR language models are bundled in this repository. The site makes **no requests to other domains**.
+- All libraries, fonts and the OCR language models are bundled in this repository.
+- Visits are counted anonymously with GoatCounter (no cookies, no personal data). The Android app counts nothing.
 - After the first visit it works offline, and it can be installed as an app (PWA).
 
 ## Android app
