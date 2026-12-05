@@ -207,6 +207,7 @@ def build(path, title, desc, url, ld, body, script=''):
     out = out.replace('<!--SEO-BODY-->', body).replace('<!--SEO-SCRIPT-->', script)
     if path != 'index.html':
         out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="../">', 1)
+        out = out.replace('<html lang="en">', f'<html lang="en" data-tool="{os.path.dirname(path)}">', 1)
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     open(full, 'w', encoding='utf-8').write(out)
@@ -247,8 +248,7 @@ for t in TOOLS:
   <h3>More free tools</h3>
   {tools_nav(t["id"])}
 </section>'''
-    build(f'{t["id"]}/index.html', f'{title} | FileKosh', desc, url, ld, body,
-          f'<script>window.FK_TOOL = {json.dumps(t["id"])};</script>')
+    build(f'{t["id"]}/index.html', f'{title} | FileKosh', desc, url, ld, body)
 
 # Sitemap
 urls = [SITE] + [f'{SITE}{t["id"]}/' for t in TOOLS]

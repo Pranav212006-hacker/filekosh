@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tool="rotate-pdf">
 <head>
 <meta charset="utf-8">
 <base href="../">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob: https://filekosh.goatcounter.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rotate PDF Online – Turn PDF Pages Permanently | FileKosh</title>
 <meta name="description" content="Rotate all pages or single pages of a PDF by 90 or 180 degrees and save it. Free, fast and private.">
@@ -20,20 +21,10 @@
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
-<script>
-  // Apply saved theme before paint to avoid a flash.
-  try { const t = localStorage.getItem('fk-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-<script>
-  // Anonymous visit counter (GoatCounter): no cookies, no personal data. Not loaded in the Android app.
-  if (!window.FileKoshAndroid && !/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) {
-    var gc = document.createElement('script'); gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
-    gc.dataset.goatcounter = 'https://filekosh.goatcounter.com/count'; document.head.appendChild(gc);
-  }
-</script>
+<script src="js/boot.js"></script>
 </head>
 <body>
-<a class="skip" href="#view" onclick="document.getElementById('view').focus();return false">Skip to content</a>
+<a class="skip" href="#view" id="skipLink">Skip to content</a>
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="./" aria-label="FileKosh home">
@@ -73,6 +64,6 @@
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script>window.FK_TOOL = "rotate-pdf";</script><script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

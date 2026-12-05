@@ -35,7 +35,7 @@ export async function render(root) {
     if (html) return html;
     const mammoth = await libs.mammoth();
     const r = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() }, { styleMap: ["p[style-name='Title'] => h1.title:fresh", "p[style-name='Subtitle'] => h2:fresh"] });
-    html = r.value; warnings = r.messages;
+    html = sanitizeHtml(r.value); warnings = r.messages;
     return html;
   }
 
@@ -111,4 +111,28 @@ function findBreaks(canvas, pageH) {
   }
   breaks.push(H);
   return breaks;
+}
+
+// The .docx may come from anyone. Keep only harmless formatting tags, safe link targets
+// (http, https, mailto, #) and embedded data images; drop everything else.
+const TAGS = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'SUB', 'SUP', 'UL', 'OL', 'LI',
+  'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'A', 'IMG', 'BR', 'BLOCKQUOTE', 'PRE', 'CODE', 'SPAN', 'DIV', 'HR']);
+const DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'BASE', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'SVG', 'MATH', 'TEMPLATE', 'NOSCRIPT']);
+export function sanitizeHtml(html) {
+  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><body>${html}</body>`, 'text/html');
+  for (const node of [...doc.body.querySelectorAll('*')].reverse()) {
+    if (DROP.has(node.tagName)) { node.remove(); continue; }
+    if (!TAGS.has(node.tagName)) { node.replaceWith(...node.childNodes); continue; }
+    for (const a of [...node.attributes]) {
+      const n = a.name.toLowerCase(), v = a.value.trim();
+      const keep = (node.tagName === 'A' && n === 'href' && /^(https?:|mailto:|#)/i.test(v))
+        || (node.tagName === 'IMG' && n === 'src' && /^data:image\/(png|jpe?g|gif|webp|bmp);/i.test(v))
+        || (node.tagName === 'IMG' && n === 'alt')
+        || ((node.tagName === 'TD' || node.tagName === 'TH') && (n === 'colspan' || n === 'rowspan') && /^\d{1,3}$/.test(v));
+      if (!keep) node.removeAttribute(a.name);
+    }
+    if (node.tagName === 'A') { node.setAttribute('rel', 'noopener noreferrer'); node.setAttribute('target', '_blank'); }
+    if (node.tagName === 'IMG' && !node.hasAttribute('src')) node.remove();
+  }
+  return doc.body.innerHTML;
 }

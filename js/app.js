@@ -142,7 +142,8 @@ async function renderTool(t) {
 
 // Each tool has its own page (e.g. merge-pdf/) that sets window.FK_TOOL, so Google can
 // index every tool. Old #/tool links still work.
-const pageTool = window.FK_TOOL || '';
+const pageTool = window.FK_TOOL || document.documentElement.dataset.tool || '';
+document.getElementById('skipLink')?.addEventListener('click', e => { e.preventDefault(); view.focus(); });
 function currentId() { return location.hash.replace(/^#\/?/, '').split('?')[0] || pageTool; }
 
 function route() {

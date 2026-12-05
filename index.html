@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' data: blob:; img-src 'self' data: blob: https://filekosh.goatcounter.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; media-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FileKosh – Free PDF &amp; Image Tools That Never Upload Your Files</title>
 <meta name="description" content="Merge, compress, edit and sign PDFs, convert PDF to Word, resize photos to KB for exam forms, HEIC to JPG, OCR in Hindi &amp; Marathi. Free, private, works offline.">
@@ -19,20 +20,10 @@
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
-<script>
-  // Apply saved theme before paint to avoid a flash.
-  try { const t = localStorage.getItem('fk-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
-<script>
-  // Anonymous visit counter (GoatCounter): no cookies, no personal data. Not loaded in the Android app.
-  if (!window.FileKoshAndroid && !/^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) {
-    var gc = document.createElement('script'); gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
-    gc.dataset.goatcounter = 'https://filekosh.goatcounter.com/count'; document.head.appendChild(gc);
-  }
-</script>
+<script src="js/boot.js"></script>
 </head>
 <body>
-<a class="skip" href="#view" onclick="document.getElementById('view').focus();return false">Skip to content</a>
+<a class="skip" href="#view" id="skipLink">Skip to content</a>
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="./" aria-label="FileKosh home">

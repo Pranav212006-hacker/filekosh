@@ -276,7 +276,7 @@ export async function runJob(btn, prog, job) {
     const result = await job(prog);
     try {
       const id = (location.hash.replace(/^#\/?/, '') || window.FK_TOOL || '').split('?')[0];
-      if (id && window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'used-' + id, title: 'Used: ' + id, event: true });
+      if (id && window.fkCount) window.fkCount('used-' + id, 'Used: ' + id, true);
     } catch (e) {}
     return result;
   } catch (err) {

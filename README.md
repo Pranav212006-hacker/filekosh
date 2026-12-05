@@ -24,7 +24,8 @@ Most online converters upload your documents to their servers. FileKosh does eve
 
 - Every file is processed in the browser tab. Nothing is sent to any server.
 - All libraries, fonts and the OCR language models are bundled in this repository.
-- Visits are counted anonymously with GoatCounter (no cookies, no personal data). The Android app counts nothing.
+- Visits are counted anonymously with a GoatCounter image request (no third-party script, no cookies, no personal data). The Android app counts nothing.
+- A strict Content-Security-Policy blocks inline scripts and any connection to other servers, so even a bug can't send your files anywhere. Documents rendered from Word files are sanitized first.
 - After the first visit it works offline, and it can be installed as an app (PWA).
 
 ## Android app
