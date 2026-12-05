@@ -26,6 +26,12 @@ Most online converters upload your documents to their servers. FileKosh does eve
 - All libraries, fonts and the OCR language models are bundled in this repository. The site makes **no requests to other domains**.
 - After the first visit it works offline, and it can be installed as an app (PWA).
 
+## Android app
+
+Download **[FileKosh.apk](https://github.com/Pranav212006-hacker/filekosh/releases/latest/download/FileKosh.apk)** and open it on your phone to install (allow "Install unknown apps" for your browser or file manager when asked).
+
+The app bundles the whole site inside the APK and has **no internet permission**. Saved files go to `Downloads/FileKosh`. It's built automatically by GitHub Actions (`.github/workflows/android.yml`) on every push; the Android source is in [`android/`](android).
+
 ## Run it locally
 
 It's a static site with no build step. Serve the folder with any web server:
@@ -53,6 +59,7 @@ js/tools/registry.js  List of tools (add a tool here)
 js/tools/*.js         One module per tool, each exports render(container, opts)
 js/lib/               Shared helpers: ui, pdf, image, cropper, signature, icons
 vendor/               Bundled open-source libraries (see vendor/licenses)
+android/              Android app (WebView wrapper, no internet permission)
 sw.js                 Offline support
 scripts/update-sw.py  Regenerates the offline file list; run after changing files
 ```

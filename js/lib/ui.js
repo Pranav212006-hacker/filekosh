@@ -32,12 +32,35 @@ export function toast(msg, ms = 2600) {
   toastTimer = setTimeout(() => t.classList.remove('on'), ms);
 }
 
+export const inApp = !!window.FileKoshAndroid;
+
 export function download(blob, name) {
+  if (inApp) { saveInApp(blob, safeName(name)); return; }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = safeName(name);
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// Android app: stream the file to the phone's Downloads folder through the native bridge.
+async function saveInApp(blob, name) {
+  const A = window.FileKoshAndroid;
+  const id = A.begin(name, blob.type || 'application/octet-stream');
+  if (!id) { toast('Could not save the file. Check that the phone has free space.', 4000); return; }
+  const CHUNK = 768 * 1024;
+  try {
+    for (let o = 0; o < blob.size; o += CHUNK) {
+      const u = new Uint8Array(await blob.slice(o, o + CHUNK).arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+      if (!A.write(id, btoa(bin))) throw new Error('write failed');
+    }
+    if (!A.finish(id)) throw new Error('finish failed');
+  } catch (e) {
+    A.finish(id);
+    toast('Saving failed. Please try again.', 4000);
+  }
 }
 
 // Lazy-load a classic <script> library once.

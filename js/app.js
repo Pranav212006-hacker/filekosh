@@ -1,6 +1,9 @@
 import { TOOLS, CATEGORIES, findTool, catColor } from './tools/registry.js';
 import { icon } from './lib/icons.js';
-import { esc } from './lib/ui.js';
+import { esc, inApp } from './lib/ui.js';
+
+const APK_URL = 'https://github.com/Pranav212006-hacker/filekosh/releases/latest/download/FileKosh.apk';
+if (inApp) document.documentElement.classList.add('in-app');
 
 const view = document.getElementById('view');
 const search = document.getElementById('search');
@@ -20,7 +23,9 @@ themeBtn.addEventListener('click', () => {
   try { localStorage.setItem('fk-theme', next); } catch (e) {}
   paintThemeBtn();
 });
-paintThemeBtn();
+function paintThemeBtnAndBars() { paintThemeBtn(); if (inApp) try { window.FileKoshAndroid.setDark(currentTheme() === 'dark'); } catch (e) {} }
+themeBtn.addEventListener('click', paintThemeBtnAndBars);
+paintThemeBtnAndBars();
 
 // ---------- home ----------
 let activeCat = 'all';
@@ -75,7 +80,8 @@ function renderHome() {
     <div id="toolGrid"></div>
     <section class="how" aria-label="Why FileKosh">
       <div>${icon('lock', 26)}<h3>Private by design</h3><p>Most online converters upload your files to their servers. FileKosh does all the work inside your browser, so nothing is sent anywhere.</p></div>
-      <div>${icon('smartphone', 26)}<h3>Install it like an app</h3><p>Use your browser's “Install app” or “Add to Home screen” option. After the first visit it works even without internet.</p></div>
+      <div class="web-only">${icon('smartphone', 26)}<h3>Get the app</h3><p>On Android, <a href="${APK_URL}">download the FileKosh app (APK)</a>. It works fully offline. Or use your browser's “Install app” / “Add to Home screen” option on any phone or computer.</p></div>
+      <div class="app-only">${icon('wifi-off', 26)}<h3>Fully offline app</h3><p>This app has no internet permission at all. Everything it needs is inside the app, and saved files go to Downloads/FileKosh.</p></div>
       <div>${icon('sparkles', 26)}<h3>Made for real tasks</h3><p>Exam-form photos to exact KB, Aadhaar and mark-sheet scans to PDF, signing documents, iPhone HEIC photos and more.</p></div>
     </section>`;
   view.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
@@ -158,6 +164,6 @@ search.addEventListener('keydown', e => {
 window.addEventListener('hashchange', () => { const q = search.value; route(); if (q && !location.hash.replace(/^#\/?/, '')) { search.value = q; renderGrid(); search.focus(); } });
 route();
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !inApp) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }

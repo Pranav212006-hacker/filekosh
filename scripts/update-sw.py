@@ -7,7 +7,7 @@ import hashlib, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Big optional files are cached the first time they are used instead of up front.
-SKIP_DIRS = {'.git', 'scripts', 'tests', 'docs', 'vendor/tesseract', 'vendor/licenses', 'vendor/pdfjs/cmaps', 'vendor/pdfjs/wasm'}
+SKIP_DIRS = {'.git', '.github', 'android', 'scripts', 'tests', 'docs', 'vendor/tesseract', 'vendor/licenses', 'vendor/pdfjs/cmaps', 'vendor/pdfjs/wasm'}
 SKIP_FILES = {'sw.js', 'README.md', 'LICENSE', '.gitignore', '.nojekyll'}
 
 files, h = [], hashlib.sha256()

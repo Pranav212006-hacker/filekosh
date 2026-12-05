@@ -275,3 +275,6 @@ dialog::backdrop { background: rgba(10, 12, 20, .55); }
   .ed-tools .btn { flex: none; }
   .ed-wrap { padding: 6px; }
 }
+.app-only { display: none; }
+.in-app .web-only { display: none !important; }
+.in-app .app-only { display: block; }
